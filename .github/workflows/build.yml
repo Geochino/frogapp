@@ -1,0 +1,18 @@
+name: Build iPhone app
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: xcodebuild -project SantaFrog.xcodeproj -scheme SantaFrog -configuration Release -sdk iphoneos -derivedDataPath out CODE_SIGNING_ALLOWED=NO build
+      - run: |
+          mkdir Payload
+          cp -r out/Build/Products/Release-iphoneos/SantaFrog.app Payload/
+          zip -r SantaFrog.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SantaFrog
+          path: SantaFrog.ipa
